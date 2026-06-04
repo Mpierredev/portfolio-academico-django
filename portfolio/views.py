@@ -19,8 +19,17 @@ def lista_projetos_view(request):
         'busca': busca
     })
 
+
 def get_user_projects(user):
     return Projeto.objects.filter(autor=user).order_by('-data_criacao')
+
+
+def usuario_pode_gerenciar_projeto(user, projeto):
+    return (
+        projeto.autor == user
+        or user.is_staff
+        or user.is_superuser
+    )
 
 
 @login_required
@@ -47,6 +56,7 @@ def criar_projeto_view(request):
 
             messages.success(request, 'Projeto criado com sucesso.')
             return redirect('portfolio:lista_projetos')
+
         messages.error(
             request,
             'Não foi possível salvar o projeto. Verifique os campos destacados.'
@@ -64,7 +74,7 @@ def criar_projeto_view(request):
 def editar_projeto_view(request, pk):
     projeto = get_object_or_404(Projeto, pk=pk)
 
-    if projeto.autor != request.user:
+    if not usuario_pode_gerenciar_projeto(request.user, projeto):
         messages.error(request, 'Você não tem permissão para editar este projeto.')
         return redirect('portfolio:lista_projetos')
 
@@ -83,6 +93,7 @@ def editar_projeto_view(request, pk):
 
             messages.success(request, 'Projeto atualizado com sucesso.')
             return redirect('portfolio:detalhe_projeto', pk=projeto.pk)
+
         messages.error(
             request,
             'Não foi possível atualizar o projeto. Verifique os campos destacados.'
@@ -106,7 +117,7 @@ def editar_projeto_view(request, pk):
 def excluir_projeto_view(request, pk):
     projeto = get_object_or_404(Projeto, pk=pk)
 
-    if projeto.autor != request.user:
+    if not usuario_pode_gerenciar_projeto(request.user, projeto):
         messages.error(request, 'Você não tem permissão para excluir este projeto.')
         return redirect('portfolio:lista_projetos')
 

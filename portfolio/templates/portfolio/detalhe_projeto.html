@@ -10,22 +10,30 @@
 <p><strong>Semestre:</strong> {{ projeto.semestre }}</p>
 <p><strong>Status:</strong> {{ projeto.get_status_display }}</p>
 <p><strong>Integrantes:</strong> {{ projeto.integrantes }}</p>
-<p><strong>Autor:</strong>
-    <a href="{% url 'accounts:perfil_publico' projeto.autor.username %}">{{ projeto.autor.username }}</a>
+<p>
+    <strong>Autor:</strong>
+    <a href="{% url 'accounts:perfil_publico' projeto.autor.username %}">
+        {{ projeto.autor.username }}
+    </a>
 </p>
 
 {% if projeto.repositorio %}
-    <p><strong>Repositório:</strong> <a href="{{ projeto.repositorio }}">{{ projeto.repositorio }}</a></p>
+    <p>
+        <strong>Repositório:</strong>
+        <a href="{{ projeto.repositorio }}">{{ projeto.repositorio }}</a>
+    </p>
 {% endif %}
 
 <p><strong>Tecnologias:</strong></p>
 <p>
     {% for tecnologia in projeto.tecnologias.all %}
         <span class="badge">{{ tecnologia.nome }}</span>
+    {% empty %}
+        <span>Nenhuma tecnologia cadastrada.</span>
     {% endfor %}
 </p>
 
-{% if request.user == projeto.autor %}
+{% if request.user == projeto.autor or request.user.is_staff or request.user.is_superuser %}
     <a href="{% url 'portfolio:editar_projeto' projeto.pk %}">Editar</a>
     |
     <a href="{% url 'portfolio:excluir_projeto' projeto.pk %}">Excluir</a>
